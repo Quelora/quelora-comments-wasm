@@ -1,0 +1,7 @@
+# The Rust toolchain that builds the shipped .wasm files (rich-content.md R3).
+# Changing it changes the binaries: rebuild, re-run scripts/check-size.sh and
+# record the new sha256 where the widget vendors them.
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"
