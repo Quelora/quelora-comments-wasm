@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a change to the parser or the image processor.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: New parser output should sit behind a flag of `render_markdown`, so `parse_markdown` and flag 0 keep
+        their output byte for byte; mind the size budget (`markdown-parser/size-budget.json`).
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

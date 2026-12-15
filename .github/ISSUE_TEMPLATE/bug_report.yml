@@ -1,0 +1,45 @@
+name: Bug report
+description: Wrong output from the Markdown parser or the image processor, or a build problem.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Security problems (for example unsafe HTML from the parser) go to
+        security@quelora.org, not here** (see SECURITY.md).
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - markdown-parser
+        - image-processor
+        - build (build.sh, scripts, toolchain)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The tag or commit (for example v0.1.0), or the quelora-comments-widget version that vendors it.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: The Markdown text and flags (for example `render_markdown(text, 0x0400)`), or the image type and size.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual output
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser or Node.js version; for build problems, `rustc --version`, `wasm-pack --version`, `wasm-opt --version`.
