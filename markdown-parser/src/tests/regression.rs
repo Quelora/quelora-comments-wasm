@@ -1,5 +1,5 @@
 /*
- * Quelora — quelora-wasm
+ * Quelora — quelora-comments-wasm
  * Copyright (C) 2026 Germán Zelaya — https://quelora.org
  * SPDX-License-Identifier: MIT
  *
