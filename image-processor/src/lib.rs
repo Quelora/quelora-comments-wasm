@@ -1,12 +1,11 @@
 /*
- * Quelora — quelora-wasm
+ * Quelora — quelora-comments-wasm
  * Copyright (C) 2026 Germán Zelaya — https://quelora.org
  * SPDX-License-Identifier: MIT
  *
  * This file is part of Quelora. See the LICENSE file for terms.
  */
 
-/* filepath: packages/quelora-wasm/image-processor/src/lib.rs */
 use wasm_bindgen::prelude::*;
 use image::imageops::FilterType;
 use std::io::Cursor;
