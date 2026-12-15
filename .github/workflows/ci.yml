@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Read-only token; the workflow uses no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The versions scripts/check-size.sh expects (wasm-bindgen comes from Cargo.lock).
+  WASM_PACK_VERSION: 0.15.1
+  WASM_PACK_SHA256: 410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2
+  BINARYEN_VERSION: 134.a
+  BINARYEN_SHA256: 1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal --target wasm32-unknown-unknown
+          rustc --version
+          cargo --version
+
+      - name: Install wasm-pack and binaryen (pinned, checksummed)
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/bin"
+          cd "$RUNNER_TEMP/tools"
+          wp="wasm-pack-v${WASM_PACK_VERSION}-x86_64-unknown-linux-musl"
+          curl -sSfLO "https://github.com/rustwasm/wasm-pack/releases/download/v${WASM_PACK_VERSION}/${wp}.tar.gz"
+          echo "${WASM_PACK_SHA256}  ${wp}.tar.gz" | sha256sum -c -
+          tar xzf "${wp}.tar.gz"
+          mv "${wp}/wasm-pack" bin/
+          bn="binaryen-version_${BINARYEN_VERSION}"
+          curl -sSfLO "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/${bn}-x86_64-linux.tar.gz"
+          echo "${BINARYEN_SHA256}  ${bn}-x86_64-linux.tar.gz" | sha256sum -c -
+          tar xzf "${bn}-x86_64-linux.tar.gz"
+          ln -s "$PWD/${bn}/bin/wasm-opt" bin/wasm-opt
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Tests (markdown-parser)
+        working-directory: markdown-parser
+        run: cargo test --locked
+
+      - name: Tests (image-processor)
+        working-directory: image-processor
+        run: cargo test --locked
+
+      - name: Build both crates (build.sh)
+        run: QUELORA_WASM_OUT_DIR="$RUNNER_TEMP/pkg" ./build.sh all
+
+      - name: Size budget (scripts/check-size.sh)
+        run: scripts/check-size.sh "$RUNNER_TEMP/size-pkg"
