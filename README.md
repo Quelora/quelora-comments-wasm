@@ -1,8 +1,9 @@
-# quelora-wasm
+# quelora-comments-wasm
 
-**WebAssembly modules for the Quelora widget.**
+**WebAssembly modules for the Quelora Comments widget: the Markdown parser and the image processor.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![CI](https://github.com/Quelora/quelora-comments-wasm/actions/workflows/ci.yml/badge.svg)](https://github.com/Quelora/quelora-comments-wasm/actions/workflows/ci.yml)
 
 Rust crates compiled to WebAssembly, used inside the Quelora widget's Web
 Worker to keep heavy work off the main thread.
@@ -32,8 +33,10 @@ Exports (`markdown-parser`, built with `wasm-pack --target web`):
 | `0x0400` | Fidelity: the text is parsed as typed (entities and HTML tags show as text, line breaks, paragraphs, indented code and nested lists are kept), links show their own text, and tables, task lists, callouts (`> [!NOTE]`) and footnotes render |
 
 Bits 5–7 and 11–31 are reserved and ignored. Without `0x0400`, every other
-flag gives the output it gave before that flag existed. The full specification is in the
-Quelora Comments plan (`specs/rich-content.md`).
+flag gives the output it gave before that flag existed. The tests in
+`markdown-parser/src/tests/` (golden outputs, provider patterns, XSS vectors,
+fidelity, size and time) pin this behavior; comments that cite
+`rich-content.md` refer to the project's internal design notes.
 
 ## Build
 
@@ -43,14 +46,22 @@ Built with [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) and binaryen's
 ```bash
 ./build.sh               # asks which crate to build
 ./build.sh markdown-parser
+./build.sh all
+QUELORA_WASM_OUT_DIR=/tmp/pkg ./build.sh all    # write somewhere else
 ```
 
-`build.sh` writes into `../quelora-widget-community/js/worker/pkg`.
+By default `build.sh` writes into `../quelora-comments-widget/js/worker/pkg`,
+that is, a clone of
+[`quelora-comments-widget`](https://github.com/Quelora/quelora-comments-widget)
+next to this repository (it stops if that directory does not exist). Set
+`QUELORA_WASM_OUT_DIR` to write anywhere else; the directory is created when
+missing.
 
 ## Checks
 
 ```bash
 cd markdown-parser && cargo test     # golden vectors, patterns, XSS vectors, timing
+cd image-processor && cargo test
 scripts/check-size.sh                # builds into markdown-parser/pkg; size vs size-budget.json
 node scripts/check-parity.mjs markdown-parser/pkg <reference pkg> [--legacy <shipped pkg>]
 node scripts/check-time.mjs markdown-parser/pkg
@@ -61,6 +72,10 @@ node scripts/check-time.mjs markdown-parser/pkg
 binaryen 134. `check-parity.mjs` compares a build with a reference build
 (for example the binary the widget vendors) on fixed and 50,000 random
 inputs.
+
+CI (`.github/workflows/ci.yml`) runs `cargo test` in both crates,
+`./build.sh all` and `scripts/check-size.sh` with the pinned toolchain on
+every pull request and push to `main`.
 
 The generated `.wasm` files and JS bindings are consumed by
 the Quelora Comments widget, [`quelora-comments-widget`](https://github.com/Quelora/quelora-comments-widget).
