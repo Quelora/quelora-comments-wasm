@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Quelora/quelora-comments-wasm/blob/main/SECURITY.md
+    about: Please report security problems privately to security@quelora.org, never in a public issue.
+  - name: Widget problems
+    url: https://github.com/Quelora/quelora-comments-widget/issues
+    about: Problems in the browser widget itself (UI, network, builds of the widget) belong in quelora-comments-widget.
